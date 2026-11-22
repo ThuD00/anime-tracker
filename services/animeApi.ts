@@ -97,5 +97,46 @@ export async function getAnimeById(id: string): Promise<AnimeDetails | null> {
   /*console.log('Anime ID received:', id);
   console.log('AniList response:', JSON.stringify(result.data, null, 2));*/
   return result.data.Media;
-  
 }
+
+export async function getTopAnime(): Promise<Anime[]> {
+  const query = `
+  query {
+    Page(page: 1, perPage: 15) {
+      media(type: ANIME, sort: POPULARITY_DESC) {
+        id
+        title {
+          romaji
+          english
+        }
+        coverImage {
+          large
+        }
+        averageScore
+        episodes
+      }
+    }
+  }
+  `;
+
+  const response = await fetch(API_URL, {
+    method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        query: query,
+      }),
+  });
+
+  const result = await response.json();
+
+  if (!response.ok || result.errors) {
+    throw new Error('Failed to fetch top anime');
+  }
+
+  return result.data.Page.media;
+}
+
+

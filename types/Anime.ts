@@ -28,3 +28,14 @@ export type AnimeDetails = {
   status: string | null;
   seasonYear: number | null;
 };
+
+export type WatchStatus = 
+  | 'Plan to Watch'
+  | 'Watching'
+  | 'Completed'
+  | 'Dropped';
+
+export type AnimeListItem = AnimeDetails & {
+  status: WatchStatus;
+  episodesWatched: number;
+}

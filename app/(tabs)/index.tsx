@@ -1,7 +1,36 @@
 import { View, Text, StyleSheet, TextInput, ScrollView, Image, Pressable } from 'react-native';
-import { animeData, currentlyWatching, recentlyWatched } from '../../data/animeData';
+import { recentlyWatched } from '../../data/animeData';
+import { useEffect, useState } from 'react';
+import { Anime } from '../../types/Anime';
+import { getTopAnime } from '../../services/animeApi';
+import { useAnimeList } from '../../context/AnimeListContext';
 
 export default function HomeScreen() {
+  const { animeList } = useAnimeList();
+  
+  const currentlyWatching = animeList.filter(
+    (anime) => anime.status ==='Watching'
+  );
+
+  const [topAnime, setTopAnime] = useState<Anime[]>([])
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchTopAnime = async () => {
+      try {
+        const anime = await getTopAnime();
+        setTopAnime(anime);
+      } catch (error) {
+        setError('Failed to load anime');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTopAnime();
+  }, []);
+
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Discover Anime!</Text>
@@ -9,52 +38,80 @@ export default function HomeScreen() {
 
       <Text style={styles.sectionTitle}>Top anime</Text>
 
-      <TextInput
+      {/*<TextInput
         style={styles.searchInput}
         placeholder="Search anime..."
       />
 
       {/* vaakasuuntainen vieritys */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        {/* käy taulukon jokaisen alkion läpi ja luo kortin */}
-        {animeData.map((anime) => (
-          <View key={anime.id} style={styles.animeCard}>
-            <Image 
-              source={{ uri: anime.image}}
+        {loading ? (
+          <Text>Loading anime...</Text>
+        ) : error ? (
+          <Text>{error}</Text>
+        ) : (
+          //käy taulukon jokaisen alkion läpi ja luo kortin
+          topAnime.map((anime) =>(
+            <View key={anime.id} style={styles.animeCard}>
+              <Image 
+              source={{ uri: anime.coverImage?.large ?? undefined }}
               style={styles.animeImage}
-            />
-            <Text style={styles.animeTitle}>{anime.title}</Text>
-            <Text style={styles.animeScore}>★ {anime.score}</Text>
-          </View>
-        ))}
+              />
+
+              <Text>
+                {anime.title.english ?? anime.title.romaji}
+              </Text>
+
+              <Text style={styles.animeTitle}>
+                {anime.title.english ?? anime.title.romaji}
+              </Text>
+
+              <Text style={styles.animeScore}>
+                ★ {anime.averageScore ?? 'N/A'}
+              </Text>
+            </View>
+          ))
+        )}
       </ScrollView>
 
       <Text style={styles.sectionTitle}>Currently Watching</Text>
 
-      {currentlyWatching.map((anime) => (
-        <View key={anime.id} style={styles.watchingCard}>
-          <Image 
-            source={{ uri: anime.image}}
-            style={styles.watchingImage}
-          />
-          <View style={styles.watchingInfo}>
-            <Text style={styles.animeTitle}>{anime.title}</Text>
-            <Text style={styles.animeScore}>
-              Episode {anime.episodesWatched} / {anime.totalEpisodes}
-            </Text>
+      {currentlyWatching.length === 0 ? (
+        <Text>You are not watching any anime yet...</Text>
+      ) : (
+        currentlyWatching.map((anime) => {
+          const progress = 
+            anime.episodes && anime.episodes > 0
+            ?  (anime.episodesWatched / anime.episodes) * 100
+            : 0;
+          
+        return (
+          <View key={anime.id} style={styles.watchingCard}>
+            <Image 
+              source={{ uri: anime.coverImage?.large ?? undefined }}
+              style={styles.watchingImage}
+            />
+            <View style={styles.watchingInfo}>
+              <Text style={styles.animeTitle}>
+                {anime.title.english ?? anime.title.romaji}
+              </Text>
 
-            <View style={styles.progressBackground}>
-              <View style={[
-                styles.progressBar,
-                {
-                  width: `${(anime.episodesWatched / anime.totalEpisodes) * 100}%,`
-                },
-              ]}
+              <Text style={styles.animeScore}>
+                Episode {anime.episodesWatched} / {anime.episodes ?? '?'}
+              </Text>
+
+              <View style={styles.progressBackground}>
+                <View style={[
+                  styles.progressBar,
+                  {width: `${progress}%`},
+                ]}
               />
+              </View>
             </View>
           </View>
-        </View>
-      ))}
+        )
+        })
+      )}
 
       <Text style={styles.sectionTitle}>Quick Stats</Text>
 
