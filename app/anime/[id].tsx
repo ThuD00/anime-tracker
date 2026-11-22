@@ -1,16 +1,20 @@
 import { useLocalSearchParams } from 'expo-router';
-import { View, Text, StyleSheet, ActivityIndicator, ScrollView, Image } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, ScrollView, Image, Pressable } from 'react-native';
 import { AnimeDetails } from "../../types/Anime";
 import { getAnimeById } from '../../services/animeApi';
 import { useEffect, useState } from 'react';
+import { useAnimeList } from '../../context/AnimeListContext';
 
 export default function AnimeDetailsScreen() {
   //lukee reitin mukana tulevan ID:n
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { animeList, addAnime, removeAnime } = useAnimeList();
 
   const [anime, setAnime] = useState<AnimeDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const isAdded = animeList.some((item) => item.id === anime?.id);
   
   //hakee animen tiedot ku sivu avataa
   useEffect(() => {
@@ -55,6 +59,22 @@ export default function AnimeDetailsScreen() {
         />
       )}
 
+      <Pressable
+        style={styles.addButton}
+        //kääntää tilan päinvastaiseksi
+        onPress={() => {
+          if (isAdded && anime) {
+            removeAnime(anime.id);
+          } else if (anime) {
+            addAnime(anime);
+          }
+        }}
+      >
+        <Text style={styles.buttonText}>
+          {isAdded ? 'Remove from My List' : 'Add to My List'}
+        </Text>
+      </Pressable>
+
       <Text style={styles.title}>
         {anime.title?.english || anime.title?.romaji || 'Unknown title'}
       </Text>
@@ -86,7 +106,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 15,
+    marginBottom: 5,
   },
   loading: {
     flex: 1,
@@ -107,4 +127,17 @@ const styles = StyleSheet.create({
     marginTop: 20,
     marginBottom: 10,
   },
+  addButton: {
+    backgroundColor: '#6750A4',
+    padding: 15,
+    borderRadius: 10,
+    marginTop: 10,
+    marginBottom: 20,
+    alignItems: 'center',
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    fontSize: 16,
+},
 });
