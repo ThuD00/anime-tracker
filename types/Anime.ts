@@ -38,4 +38,5 @@ export type WatchStatus =
 export type AnimeListItem = AnimeDetails & {
   status: WatchStatus;
   episodesWatched: number;
+  updatedAt: number;
 }

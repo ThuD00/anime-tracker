@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Anime } from '../../types/Anime';
 import { getTopAnime } from '../../services/animeApi';
 import { useAnimeList } from '../../context/AnimeListContext';
+import { router } from 'expo-router';
 
 export default function HomeScreen() {
   const { animeList } = useAnimeList();
@@ -11,6 +12,25 @@ export default function HomeScreen() {
   const currentlyWatching = animeList.filter(
     (anime) => anime.status ==='Watching'
   );
+
+  const watchingCount = animeList.filter(
+    (anime) => anime.status === 'Watching'
+  ).length;
+
+  const planToWatchCount = animeList.filter(
+    (anime) => anime.status === 'Plan to Watch'
+  ).length;
+
+  const completedCount = animeList.filter(
+    (anime) => anime.status === 'Completed'
+  ).length;
+
+  const recentlyWatched = [...animeList]
+    .filter((anime) => anime.episodesWatched > 0)
+    //järjestää viimeisimmän päivityksen mukaa
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    //max 5 anime
+    .slice(0, 5);
 
   const [topAnime, setTopAnime] = useState<Anime[]>([])
   const [loading, setLoading] = useState(true);
@@ -53,22 +73,23 @@ export default function HomeScreen() {
           //käy taulukon jokaisen alkion läpi ja luo kortin
           topAnime.map((anime) =>(
             <View key={anime.id} style={styles.animeCard}>
-              <Image 
-              source={{ uri: anime.coverImage?.large ?? undefined }}
-              style={styles.animeImage}
-              />
+              <Pressable
+                key={anime.id} 
+                onPress={() => router.push(`/anime/${anime.id}`)}    
+              >
+                <Image 
+                source={{ uri: anime.coverImage?.large ?? undefined }}
+                style={styles.animeImage}
+                />
 
-              <Text>
-                {anime.title.english ?? anime.title.romaji}
-              </Text>
+                <Text style={styles.animeTitle}>
+                  {anime.title.english ?? anime.title.romaji}
+                </Text>
 
-              <Text style={styles.animeTitle}>
-                {anime.title.english ?? anime.title.romaji}
-              </Text>
-
-              <Text style={styles.animeScore}>
-                ★ {anime.averageScore ?? 'N/A'}
-              </Text>
+                <Text style={styles.animeScore}>
+                  ★ {anime.averageScore ?? 'N/A'}
+                </Text>
+              </Pressable>
             </View>
           ))
         )}
@@ -86,7 +107,11 @@ export default function HomeScreen() {
             : 0;
           
         return (
-          <View key={anime.id} style={styles.watchingCard}>
+          <Pressable
+            key={anime.id} 
+            style={styles.watchingCard}
+            onPress={() => router.push(`/anime/${anime.id}`)}    
+          >
             <Image 
               source={{ uri: anime.coverImage?.large ?? undefined }}
               style={styles.watchingImage}
@@ -105,51 +130,60 @@ export default function HomeScreen() {
                   styles.progressBar,
                   {width: `${progress}%`},
                 ]}
-              />
+                />
               </View>
             </View>
-          </View>
-        )
-        })
+          </Pressable>
+        )})
       )}
 
       <Text style={styles.sectionTitle}>Quick Stats</Text>
 
       <View style={styles.statsContainer}>
         <View style={styles.statCard}>
-          <Text style={styles.statNumber}>24</Text>
+          <Text style={styles.statNumber}>{completedCount}</Text>
           <Text style={styles.statLabel}>Completed</Text>
         </View>
 
         <View style={styles.statCard}>
-          <Text style={styles.statNumber}>3</Text>
+          <Text style={styles.statNumber}>{watchingCount}</Text>
           <Text style={styles.statLabel}>Watching</Text>
         </View>
 
         <View style={styles.statCard}>
-          <Text style={styles.statNumber}>12</Text>
+          <Text style={styles.statNumber}>{planToWatchCount}</Text>
           <Text style={styles.statLabel}>Plan to Watch</Text>
         </View>
       </View>
 
       <Text style={styles.sectionTitle}>Recently Watched</Text>
-      {recentlyWatched.map((anime) => (
-        <View key={anime.id} style={styles.watchingCard}>
-          <Image 
-            source={{ uri: anime.image}}
-            style={styles.watchingImage}
-          />
-          <View style={styles.watchingInfo}>
-            <Text style={styles.animeTitle}>{anime.title}</Text>
-            <Text style={styles.animeScore}>
-              Episode {anime.episode}
-            </Text>
-            <Text style={styles.animeScore}>
-              {anime.watchedDate}
-            </Text>
-          </View>
-        </View>
-      ))}
+      {recentlyWatched.length === 0 ? (
+        <Text>You haven't watched any episodes yet...</Text>
+      ) : (
+        recentlyWatched.map((anime) => (
+          <Pressable 
+            key={anime.id} 
+            style={styles.watchingCard}
+            onPress={() => router.push(`/anime/${anime.id}`)}    
+          >
+            <Image 
+              source={{ uri: anime.coverImage?.large ?? undefined }}
+              style={styles.watchingImage}
+            />
+            <View style={styles.watchingInfo}>
+              <Text style={styles.animeTitle}>
+                {anime.title.english ?? anime.title.romaji}
+              </Text>
+              <Text style={styles.animeScore}>
+                Episode {anime.episodesWatched}
+              </Text>
+              <Text style={styles.animeScore}>
+                {new Date(anime.updatedAt).toLocaleDateString()}
+              </Text>
+            </View>
+          </Pressable>
+        ))
+      )}
     </ScrollView>
   );
 }

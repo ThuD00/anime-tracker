@@ -39,6 +39,7 @@ export function AnimeListProvider ({ children }: {children: ReactNode}) {
           ...anime, 
           status: 'Plan to Watch' as WatchStatus,
           episodesWatched: 0,
+          updatedAt: Date.now(),
         }
       ];
 
@@ -64,7 +65,12 @@ export function AnimeListProvider ({ children }: {children: ReactNode}) {
   const updateEpisodesWatched = (id: number, count: number) => {
     setAnimeList((currentList) => 
       currentList.map((anime) => 
-        anime.id === id ? {...anime, episodesWatched: count} : anime
+        anime.id === id 
+          ? {
+              ...anime, 
+              episodesWatched: count, 
+              updatedAt: Date.now()
+            } : anime
       )
     );
   }

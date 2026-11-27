@@ -9,7 +9,6 @@ const statuses: WatchStatus[] = [
   'Dropped',
 ];
 
-//toiminto: katselutilan ja jaksojen seurannan lisäys 
 export default function MyAnimeList() {
   const { 
     animeList, 
