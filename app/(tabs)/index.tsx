@@ -1,5 +1,4 @@
-import { View, Text, StyleSheet, TextInput, ScrollView, Image, Pressable } from 'react-native';
-import { recentlyWatched } from '../../data/animeData';
+import { View, Text, StyleSheet, ScrollView, Image, Pressable } from 'react-native';
 import { useEffect, useState } from 'react';
 import { Anime } from '../../types/Anime';
 import { getTopAnime } from '../../services/animeApi';
