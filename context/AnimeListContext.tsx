@@ -1,8 +1,9 @@
 //mahollistaa saman listan jako usean sivun välil
 //ilman et tietoja tarvii kuljettaa propsien kautta
 
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode, useEffect } from "react";
 import { AnimeDetails, WatchStatus, AnimeListItem } from '../types/Anime';
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type AnimeListContextType = {
   animeList: AnimeListItem[];
@@ -19,6 +20,36 @@ const AnimeListContext = createContext<AnimeListContextType | undefined>(undefin
 //node: toinen/useampi komponentti
 export function AnimeListProvider ({ children }: {children: ReactNode}) {
   const [animeList, setAnimeList] = useState<AnimeListItem[]>([]);
+  //varmistaa et tallennus käynnistyy vasta ku 
+  //tietojen laataaminen on päättynyt
+  const [loaded, setLoaded] = useState(false);
+
+  //ladataan tallennettu lista sovelluksen käynnistyes
+  useEffect(() => {
+    const loadAnimeList = async () => {
+      try { 
+        const savedList = await AsyncStorage.getItem('animeList')
+        if (savedList !== null) {
+          setAnimeList(JSON.parse(savedList));
+        }
+      } catch (error) {
+        console.log('Error loading anime list', error);
+      } finally {
+        setLoaded(true);
+      }
+    };
+    loadAnimeList();
+  }, []);
+
+  //listan tallentaminen aina ku se muuttuu
+  useEffect(() => {
+    if (loaded) {
+      AsyncStorage.setItem('animeList', JSON.stringify(animeList))
+        .catch((error) => {
+          console.log('Error saving anime list: ', error);
+        });
+    }
+  }, [animeList, loaded]);
 
   const addAnime = (anime: AnimeDetails) => {
     //uusinta tilaa, funktio: parametri

@@ -19,6 +19,7 @@ export async function searchAnime(search: string): Promise<Anime[]> {
         }
         averageScore
         episodes
+        format
       }
     }
   }
@@ -127,6 +128,7 @@ export async function getTopAnime(): Promise<Anime[]> {
         }
         averageScore
         episodes
+        format
       }
     }
   }

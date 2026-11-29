@@ -11,11 +11,13 @@ export default function SearchAnime() {
   const [loading, setLoading] = useState(false);
   //Virhekäsittely: 403
   const [error, setError] = useState('');
+  const [searched, setSearched] = useState(false);
   
   const handleSearch = async () => {
     //hakukenttä ei tyhjä
     if (!searchQuery.trim()) return;
 
+    setSearched(true);
     setLoading(true);
     setError('');
     setResult([]);
@@ -36,14 +38,29 @@ export default function SearchAnime() {
       <Text style={styles.title}>Search Anime</Text>
       <Text>Find anime you want to watch</Text>
 
-      <TextInput
-      style={styles.searchInput}
-      placeholder='Search anime...'
-      value={searchQuery}
-      onChangeText={setSearchQuery}
-      onSubmitEditing={handleSearch}
-      returnKeyType="search"
-      />
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder='Search anime...'
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          onSubmitEditing={handleSearch}
+          returnKeyType="search"
+          />
+
+          {searchQuery.length > 0 && (
+            <Pressable 
+              style={styles.clearButton}
+              onPress={() => {
+                setSearchQuery('');
+                setResult([]);
+                setError('');
+                setSearched(false);
+            }}>
+              <Text style={styles.clearButtonText}>x</Text>
+            </Pressable>
+          )}
+      </View>
 
       <Pressable 
         style={styles.searchButton}
@@ -69,7 +86,6 @@ export default function SearchAnime() {
       )}
 
       {result.map((anime) => (
-        //<View key={anime.id} style={styles.resultCard}>
         <Pressable 
           key={anime.id} 
           style={styles.resultCard}
@@ -89,6 +105,12 @@ export default function SearchAnime() {
               {anime.title.english || anime.title.romaji}
             </Text>
 
+            {anime.format && (
+              <Text style={styles.animeFormat}>
+                {anime.format}
+              </Text>
+            )}
+
             <Text>★ {anime.averageScore ?? 'N/A'}</Text>
 
             <Text>
@@ -99,12 +121,11 @@ export default function SearchAnime() {
       ))}
 
       {/* haku ei ole käynnis/tuloksia x/!hakukenttä.empty/!virhe */}
-      {!loading && result.length === 0 && searchQuery.trim() !== '' && !error && (
+      {!loading && searched && result.length === 0 && searchQuery.trim() !== '' && !error && (
           <Text style={styles.noResults}>
             No anime found. Try another search.
           </Text>
         )}
-
     </ScrollView>
   );
 }
@@ -132,6 +153,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     fontSize: 16,
     marginBottom: 15,
+    marginTop: 10,
   },
   searchButton: {
     backgroundColor: '#7866c6',
@@ -181,5 +203,39 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     fontSize: 14,
     color: '#777',
+  },
+  searchContainer: {
+    //pysyy norm asettelus mut sen sisäl olevia muit
+    //elementtejä voi sijoittaa suhtees siihen
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  clearButton: {
+    //irrotetaan norm asettelust
+    position: 'absolute',
+    right: 12,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#e8e8e8',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clearButtonText: {
+    fontSize: 22,
+    color: '#666',
+    lineHeight: 25,
+  },
+  animeFormat: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#e8e8e8',
+    color: '#555',
+    fontSize: 11,
+    fontWeight: '600',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginBottom: 5,
   },
 });

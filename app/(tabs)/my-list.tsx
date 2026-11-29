@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, FlatList, Pressable, Image } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, Image, Alert } from 'react-native';
 import { useAnimeList } from '../../context/AnimeListContext';
 import { WatchStatus } from '../../types/Anime';
 
@@ -17,12 +17,34 @@ export default function MyAnimeList() {
     updateEpisodesWatched 
   } = useAnimeList();
 
+  const confirmDel = (id: number, title: string) => {
+    Alert.alert(
+      'Remove anime',
+      `Are you sure you want to remove "${title}" from your list?`,
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: () => removeAnime(id),
+        },
+      ]
+    );
+  };
+
   return (
     <View style={styles.container}>
-      <Text style={styles.heading}>My Anime List</Text>
 
       {animeList.length === 0 ? (
-        <Text>No anime added yet</Text>
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyTitle}>Your list is empty</Text>
+          <Text style={styles.emptyText}>
+            Start building your anime collection by adding anime from the Search page
+          </Text>
+        </View>
       ) : (
         <FlatList
           data={animeList}
@@ -111,7 +133,10 @@ export default function MyAnimeList() {
                 </View>
 
                 <Pressable
-                  onPress={() => removeAnime(item.id)}
+                  onPress={() => confirmDel(
+                    item.id, item.title.english || 
+                    item.title.romaji || 'Unknown anime'
+                  )}
                   style={styles.removeButton}
                 >
                   <Text style={styles.removeText}>Remove</Text>
@@ -217,5 +242,23 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 24,
     fontWeight: 'bold',
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 30,
+  },
+  emptyTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    color: '#333',
+  },
+  emptyText: {
+    fontSize: 14,
+    color: '#888',
+    textAlign: 'center',
+    lineHeight: 21,
   },
 });

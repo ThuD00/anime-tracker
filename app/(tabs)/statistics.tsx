@@ -69,6 +69,16 @@ export default function MyStatistics() {
       </View>
 
       <Text style={styles.sectionTitle}>Anime Status</Text>
+      {totalAnime === 0 && (
+        <View style={styles.emptyStats}>
+          <Text style={styles.emptyStatsTitle}>
+            No statistics yet
+          </Text>
+          <Text style={styles.emptyStatsText}>
+            Add anime to your list and track your progress to see your statistics here!
+          </Text>
+        </View>
+      )}
       <View style={styles.progressBar}>
         {statusTotal > 0 && (
           <>
@@ -89,6 +99,28 @@ export default function MyStatistics() {
       </View>
 
       <View style={styles.statusContainer}>
+        <View style={styles.legendContainer}>
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.completedBar]} />
+            <Text style={styles.legendText}>Completed</Text>
+          </View>
+
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.watchingBar]} />
+            <Text style={styles.legendText}>Watching</Text>
+          </View>
+
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.planBar]} />
+            <Text style={styles.legendText}>Plan to Watch</Text>
+          </View>
+
+          <View style={styles.legendItem}>
+            <View style={[styles.legendDot, styles.droppedBar]} />
+            <Text style={styles.legendText}>Dropped</Text>
+          </View>
+        </View>
+
         <View style={styles.statusCard}>
           <Text style={styles.statNumber}>{completedCount}</Text>
           <Text style={styles.statLabel}>Completed</Text>
@@ -248,5 +280,43 @@ const styles = StyleSheet.create({
     color: '#7866c6',
     fontWeight: '600',
     marginTop: 4,
+  },
+  legendContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    marginBottom: 15,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  legendDot: {
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+  },
+  legendText: {
+    fontSize: 11,
+    color: '#666',
+  },
+  emptyStats: {
+    backgroundColor: '#f2f0fa',
+    padding: 18,
+    borderRadius: 12,
+    marginTop: 15,
+    marginBottom: 15,
+  },
+  emptyStatsTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#7866c6',
+    marginBottom: 6,
+  },
+  emptyStatsText: {
+    fontSize: 13,
+    color: '#666',
+    lineHeight: 20,
   },
 });

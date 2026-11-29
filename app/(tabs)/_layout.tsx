@@ -22,7 +22,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="search"
         options={{
-          title: 'Search Anime',
+          title: 'Search',
           tabBarLabel: 'Search',
         }}
       />

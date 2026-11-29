@@ -57,11 +57,6 @@ export default function HomeScreen() {
 
       <Text style={styles.sectionTitle}>Top anime</Text>
 
-      {/*<TextInput
-        style={styles.searchInput}
-        placeholder="Search anime..."
-      />
-
       {/* vaakasuuntainen vieritys */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {loading ? (
@@ -84,7 +79,11 @@ export default function HomeScreen() {
                 <Text style={styles.animeTitle}>
                   {anime.title.english ?? anime.title.romaji}
                 </Text>
-
+                
+                <Text style={styles.animeFormat}>
+                  {anime.format}
+                </Text>
+                            
                 <Text style={styles.animeScore}>
                   ★ {anime.averageScore ?? 'N/A'}
                 </Text>
@@ -97,7 +96,12 @@ export default function HomeScreen() {
       <Text style={styles.sectionTitle}>Currently Watching</Text>
 
       {currentlyWatching.length === 0 ? (
-        <Text>You are not watching any anime yet...</Text>
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyState}>Nothing here yet!</Text>
+          <Text style={styles.emptyText}>
+            Add an anime to your list and start watching!
+          </Text>
+        </View>
       ) : (
         currentlyWatching.map((anime) => {
           const progress = 
@@ -122,6 +126,10 @@ export default function HomeScreen() {
 
               <Text style={styles.animeScore}>
                 Episode {anime.episodesWatched} / {anime.episodes ?? '?'}
+              </Text>
+
+              <Text style={styles.animeScore}>
+                {Math.round(progress)}% completed
               </Text>
 
               <View style={styles.progressBackground}>
@@ -157,7 +165,12 @@ export default function HomeScreen() {
 
       <Text style={styles.sectionTitle}>Recently Watched</Text>
       {recentlyWatched.length === 0 ? (
-        <Text>You haven't watched any episodes yet...</Text>
+        <View style={styles.emptyState}>
+          <Text style={styles.emptyState}>No recent activity</Text>
+          <Text style={styles.emptyText}>
+            Your recently watched anime will appear here
+          </Text>
+        </View>
       ) : (
         recentlyWatched.map((anime) => (
           <Pressable 
@@ -290,5 +303,41 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#666',
     marginTop: 5,
+  },
+  emptyState: {
+    backgroundColor: '#f5f5f5',
+    padding: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  emptyTitle: {
+    fontSize: 15,
+    fontWeight: '600',
+    marginBottom: 5,
+  },
+  emptyText: {
+    fontSize: 13,
+    color: '#777',
+    textAlign: 'center',
+  },
+  animeFormat: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#e8e8e8',
+    color: '#555',
+    fontSize: 11,
+    fontWeight: '600',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginBottom: 5,
+    marginTop: 5,
+  },
+  animeGenres: {
+    fontSize: 11,
+    color: '#888',
+    marginTop: 4,
+    textAlign: 'center',
   },
 });

@@ -9,6 +9,7 @@ export type Anime = {
   } | null;
   averageScore: number | null;
   episodes: number | null;
+  format: string | null;
 };
 
 export type AnimeDetails = {
