@@ -40,4 +40,5 @@ export type AnimeListItem = AnimeDetails & {
   status: WatchStatus;
   episodesWatched: number;
   updatedAt: number;
+  rating: number | null;
 }

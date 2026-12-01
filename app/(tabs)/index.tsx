@@ -5,6 +5,7 @@ import { getTopAnime } from '../../services/animeApi';
 import { useAnimeList } from '../../context/AnimeListContext';
 import { router } from 'expo-router';
 
+//animenarviointi lisäys mylistalle
 export default function HomeScreen() {
   const { animeList } = useAnimeList();
   

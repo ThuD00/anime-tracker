@@ -128,14 +128,18 @@ export default function MyStatistics() {
             data={statusData}
             width={320}
             height={200}
+            //kaavion väriasetus
             chartConfig={{
               color: (opacity = 1) => `rgba(120, 102, 198, ${opacity})`,
             }}
+            //kertoo mistä tietojen ominaisuudesta kaavion lukuarvot haetaan
             accessor="population"
             backgroundColor="transparent"
             paddingLeft="75"
+            //arvot lk:na ei %
             absolute
             hasLegend={false}
+            //määrittää kaavion sijainnin X- ja Y-suunnas
             center={[0, 0]}
           />
         </View>
@@ -205,7 +209,7 @@ export default function MyStatistics() {
       ) : (
        <BarChart
           data={genreChartData}
-          //mukautuu laitteen kokoon
+          //mukautuu laitteen koon mukaan
           width={Dimensions.get('window').width - 20}
           height={280}
           yAxisLabel=" "
@@ -217,6 +221,7 @@ export default function MyStatistics() {
             decimalPlaces: 0,
             color: () => '#7866c6',
             labelColor: () => '#666666',
+            //pylväiden leveyden suhteessa niille varattuun tilaan
             barPercentage: 0.5,
             fillShadowGradient: '#7866c6',
             fillShadowGradientOpacity: 1,
@@ -227,7 +232,9 @@ export default function MyStatistics() {
               fontSize: 10,
             }
           }}
+          //arvot nollasta
           fromZero
+          //ei kaavion sisäiset apuviivat
           withInnerLines={false}
           showValuesOnTopOfBars={false}
           style={styles.genreChart}

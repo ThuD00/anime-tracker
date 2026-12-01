@@ -46,19 +46,6 @@ export async function searchAnime(search: string): Promise<Anime[]> {
   }
 
   return result.data.Page.media;
-
-  /*const animeList: Anime[] = result.data.Page.media;
-  const searchTerm = search.trim().toLowerCase();
-
-  return animeList.filter((anime) => {
-    const romajiTitle = anime.title.romaji?.toLowerCase() ?? '';
-    const englishTitle = anime.title.english?.toLowerCase() ?? '';
-    
-    return (
-      romajiTitle.includes(searchTerm) ||
-      englishTitle.includes(searchTerm)
-    );
-  });*/
 }
 
 export async function getAnimeById(id: string): Promise<AnimeDetails | null> {

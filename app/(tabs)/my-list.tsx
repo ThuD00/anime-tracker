@@ -15,7 +15,8 @@ export default function MyAnimeList() {
     animeList, 
     removeAnime, 
     updateAnimeStatus, 
-    updateEpisodesWatched 
+    updateEpisodesWatched, 
+    updateAnimeRating,
   } = useAnimeList();
 
   const confirmDel = (id: number, title: string) => {
@@ -87,6 +88,41 @@ export default function MyAnimeList() {
                       {status}
                     </Button>
                   ))}
+                </View>
+
+                <View style={styles.ratingContainer}>
+                  <Text style={styles.ratingTitle}>
+                    My rating: {item.rating ?? 'Not rated'}
+                    {item.rating !== null ? '/10' : ''}
+                  </Text>
+
+                  <View style={styles.ratingButtons}>
+                    {/* taulukko x määrä alkiot, index: järjestysnro, +1 muuttaa nro välillä 1-x */}
+                    {Array.from({ length: 10 }, (_, index) => index + 1).map((rating) => (
+                      <IconButton
+                        key={rating}
+                        icon="star"
+                        size={20}
+                        iconColor={item.rating !== null && rating <= item.rating 
+                          ? '#E5A000' 
+                          : '#BDBDBD'}
+                        onPress={() => updateAnimeRating(item.id, rating)}
+                        style={styles.ratingIcon}
+                      >
+                      </IconButton>
+                    ))}
+                  </View>
+
+                  {item.rating !== null && (
+                    <Button
+                      mode="text"
+                      compact
+                      textColor="#d9534f"
+                      onPress={() => updateAnimeRating(item.id, null)}
+                    >
+                      Remove rating
+                    </Button>
+                  )}
                 </View>
 
                 <View style={styles.episodeContainer}>
@@ -232,5 +268,25 @@ const styles = StyleSheet.create({
     color: '#888',
     textAlign: 'center',
     lineHeight: 21,
+  },
+  ratingContainer: {
+    marginTop: 10,
+    marginBottom: 10,
+  },
+  ratingTitle: {
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  ratingButtons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    //tila täsmälleen 5 * jonka leveys on 36
+    width: 5 * 36,
+  },
+  ratingIcon: {
+    margin: 0,
+    width: 36,
+    height: 36,
   },
 });

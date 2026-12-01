@@ -12,6 +12,7 @@ type AnimeListContextType = {
   removeAnime: (id: number) => void;
   updateAnimeStatus: (id: number, status: WatchStatus) => void;
   updateEpisodesWatched: (id: number, count: number) => void;
+  updateAnimeRating: (id: number, rating: number | null) => void;
 }
 //undefined: yhteistä anime-listaa ei viel ennen Provider
 const AnimeListContext = createContext<AnimeListContextType | undefined>(undefined);
@@ -70,6 +71,7 @@ export function AnimeListProvider ({ children }: {children: ReactNode}) {
           ...anime, 
           status: 'Plan to Watch' as WatchStatus,
           episodesWatched: 0,
+          rating: null,
           updatedAt: Date.now(),
         }
       ];
@@ -106,6 +108,15 @@ export function AnimeListProvider ({ children }: {children: ReactNode}) {
     );
   }
 
+  const updateAnimeRating = (id: number, rating: number | null) => {
+    setAnimeList((prevList) => 
+      prevList.map((anime) => 
+        anime.id === id 
+          ? {...anime, rating} : anime
+      )
+    );
+  }
+
   return (
     <AnimeListContext.Provider 
       value={{ 
@@ -114,6 +125,7 @@ export function AnimeListProvider ({ children }: {children: ReactNode}) {
         removeAnime, 
         updateAnimeStatus, 
         updateEpisodesWatched,
+        updateAnimeRating,
       }}
     >
       {children}
