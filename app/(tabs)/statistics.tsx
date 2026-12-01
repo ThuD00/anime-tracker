@@ -1,5 +1,6 @@
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Dimensions } from 'react-native';
 import { useAnimeList } from '../../context/AnimeListContext';
+import { BarChart, PieChart } from 'react-native-chart-kit';
 
 export default function MyStatistics() {
   const { animeList } = useAnimeList();
@@ -28,6 +29,37 @@ export default function MyStatistics() {
   const statusTotal = completedCount + watchingCount +
     planToWatchCount + droppedCount;
 
+  const statusData = [
+    {
+      name: 'Completed',
+      population: completedCount,
+      color: '#7866c6',
+      legendFontColor: '#666',
+      legendFontSize: 12,
+    },
+    {
+      name: 'Watching',
+      population: watchingCount,
+      color: '#5b9bd5',
+      legendFontColor: '#666',
+      legendFontSize: 12,
+    },
+    {
+      name: 'Plan to Watch',
+      population: planToWatchCount,
+      color: '#e6b85c',
+      legendFontColor: '#666',
+      legendFontSize: 12,
+    },
+    {
+      name: 'Dropped',
+      population: droppedCount,
+      color: '#d97979',
+      legendFontColor: '#666',
+      legendFontSize: 12,
+    },
+  ].filter((item) => item.population > 0);
+
   const getPercentage = (count: number) => {
     if (totalAnime === 0) 
       return 0;
@@ -44,10 +76,21 @@ export default function MyStatistics() {
     }, {} as Record<string, number>);
   
   //järjestää yleisimmistä harvinaisimpaa
-  // Object.entries: muuttaa laskurin taulukoks
+  //Object.entries: muuttaa laskurin taulukoks
   const favoriteGenres = Object.entries(genreCounts)
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
+  
+    const genreChartData = {
+      //0: genren nimi
+      labels: favoriteGenres.map((item) => item[0]),
+      datasets: [
+        {
+          //1: animeiden lk
+          data: favoriteGenres.map((item) => item[1])
+        }
+      ]
+    };
   
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -79,24 +122,24 @@ export default function MyStatistics() {
           </Text>
         </View>
       )}
-      <View style={styles.progressBar}>
-        {statusTotal > 0 && (
-          <>
-            <View style={[styles.completedBar, {
-              flex: completedCount
-            }]}/>
-            <View style={[styles.watchingBar, {
-              flex: watchingCount
-            }]}/>
-            <View style={[styles.planBar, {
-              flex: planToWatchCount
-            }]}/>
-            <View style={[styles.droppedBar, {
-              flex: droppedCount
-            }]}/>
-          </>
-        )}
-      </View>
+      {statusTotal > 0 && (
+        <View style={styles.chartContainer}>
+          <PieChart
+            data={statusData}
+            width={320}
+            height={200}
+            chartConfig={{
+              color: (opacity = 1) => `rgba(120, 102, 198, ${opacity})`,
+            }}
+            accessor="population"
+            backgroundColor="transparent"
+            paddingLeft="75"
+            absolute
+            hasLegend={false}
+            center={[0, 0]}
+          />
+        </View>
+      )}
 
       <View style={styles.statusContainer}>
         <View style={styles.legendContainer}>
@@ -160,12 +203,35 @@ export default function MyStatistics() {
           Add anime to see your favorite genres
         </Text>
       ) : (
-        favoriteGenres.map(([genre, count]) => (
-          <View key={genre} style={styles.genreCard}>
-            <Text style={styles.genreName}>{genre}</Text>
-            <Text style={styles.genreCount}>{count} anime</Text>
-          </View>
-        ))
+       <BarChart
+          data={genreChartData}
+          //mukautuu laitteen kokoon
+          width={Dimensions.get('window').width - 20}
+          height={280}
+          yAxisLabel=" "
+          yAxisSuffix=""
+          chartConfig={{
+            backgroundColor: '#ffffff',
+            backgroundGradientFrom: '#ffffff',
+            backgroundGradientTo: '#ffffff',
+            decimalPlaces: 0,
+            color: () => '#7866c6',
+            labelColor: () => '#666666',
+            barPercentage: 0.5,
+            fillShadowGradient: '#7866c6',
+            fillShadowGradientOpacity: 1,
+            propsForBackgroundLines: {
+              stroke: '#eeeeee',
+            },
+            propsForLabels: {
+              fontSize: 10,
+            }
+          }}
+          fromZero
+          withInnerLines={false}
+          showValuesOnTopOfBars={false}
+          style={styles.genreChart}
+        />
       )}
     </ScrollView>
   );
@@ -224,44 +290,9 @@ const styles = StyleSheet.create({
     padding: 16,
     borderRadius: 12,
   },
-  statusNumber: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: '#7866c6',
-  },
-  statusLabel: {
-    fontSize: 13,
-    color: '#666',
-    marginTop: 5,
-  },
-  genreCard: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#f2f0fa',
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 8,
-  },
-  genreName: {
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  genreCount: {
-    fontSize: 13,
-    color: '#7866c6',
-  },
   emptyText: {
     color: '#777',
     marginTop: 5,
-  },
-  progressBar: {
-    flexDirection: 'row',
-    height: 14,
-    borderRadius: 10,
-    overflow: 'hidden',
-    backgroundColor: '#e5e5e5',
-    marginBottom: 15,
   },
   completedBar: {
     backgroundColor: '#7866c6',
@@ -284,7 +315,7 @@ const styles = StyleSheet.create({
   legendContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    gap: 22,
     marginBottom: 15,
   },
   legendItem: {
@@ -318,5 +349,14 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#666',
     lineHeight: 20,
+  },
+  chartContainer: {
+    alignItems: 'center',
+    marginBottom: 15,
+  },
+  genreChart: {
+    borderRadius: 12,
+    marginVertical: 18,
+    marginLeft: -25,
   },
 });

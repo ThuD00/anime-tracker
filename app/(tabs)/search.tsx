@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, ScrollView, 
+import { View, Text, StyleSheet, ScrollView, 
          Pressable, ActivityIndicator, Image } from 'react-native';
 import { searchAnime } from '../../services/animeApi';
 import { Anime } from '../../types/Anime';
 import { router } from 'expo-router';
+import { Button, TextInput } from 'react-native-paper';
 
 export default function SearchAnime() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -40,35 +41,36 @@ export default function SearchAnime() {
 
       <View style={styles.searchContainer}>
         <TextInput
-          style={styles.searchInput}
-          placeholder='Search anime...'
+          mode="outlined"
+          placeholder="Search anime..."
           value={searchQuery}
           onChangeText={setSearchQuery}
           onSubmitEditing={handleSearch}
           returnKeyType="search"
-          />
-
-          {searchQuery.length > 0 && (
-            <Pressable 
-              style={styles.clearButton}
-              onPress={() => {
-                setSearchQuery('');
-                setResult([]);
-                setError('');
-                setSearched(false);
-            }}>
-              <Text style={styles.clearButtonText}>x</Text>
-            </Pressable>
-          )}
+          right={
+            searchQuery.length > 0 ? (
+              <TextInput.Icon
+                icon="close"
+                onPress={() => {
+                  setSearchQuery('');
+                  setResult([]);
+                  setError('');
+                  setSearched(false);
+                }}
+              />
+            ) : null
+          }
+        />
       </View>
 
-      <Pressable 
-        style={styles.searchButton}
+      <Button
+        mode='contained'
         onPress={handleSearch}
         disabled={loading}
+        style={styles.searchButton}
       >
-        <Text style={styles.buttonText}>Search</Text>
-      </Pressable>
+        Search
+      </Button>
 
       {loading && (
         <ActivityIndicator size="large" style={{ marginTop: 20 }} />
@@ -102,7 +104,7 @@ export default function SearchAnime() {
 
           <View style={styles.resultInfo}>
             <Text style={styles.animeTitle}>
-              {anime.title.english || anime.title.romaji}
+              {anime.title?.english || anime.title?.romaji || 'Unknown title'}
             </Text>
 
             {anime.format && (
@@ -141,30 +143,11 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 10,
   },
-  subtitle: {
-    fontSize: 16,
-    color: '#666',
-    marginTop: 5,
-    marginBottom: 20,
-  },
-  searchInput: {
-    backgroundColor: '#f0f0f0',
-    padding: 14,
-    borderRadius: 10,
-    fontSize: 16,
-    marginBottom: 15,
-    marginTop: 10,
-  },
   searchButton: {
     backgroundColor: '#7866c6',
-    padding: 14,
+    padding: 5, 
     borderRadius: 10,
-    alignItems: 'center',
     marginTop: 10,
-  },
-  buttonText: {
-    color: '#fff',
-    fontWeight: 'bold',
   },
   resultCard: {
     flexDirection: 'row',
@@ -209,22 +192,6 @@ const styles = StyleSheet.create({
     //elementtejä voi sijoittaa suhtees siihen
     position: 'relative',
     justifyContent: 'center',
-  },
-  clearButton: {
-    //irrotetaan norm asettelust
-    position: 'absolute',
-    right: 12,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: '#e8e8e8',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  clearButtonText: {
-    fontSize: 22,
-    color: '#666',
-    lineHeight: 25,
   },
   animeFormat: {
     alignSelf: 'flex-start',

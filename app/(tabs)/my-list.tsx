@@ -1,6 +1,7 @@
-import { View, Text, StyleSheet, FlatList, Pressable, Image, Alert } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Image, Alert } from 'react-native';
 import { useAnimeList } from '../../context/AnimeListContext';
 import { WatchStatus } from '../../types/Anime';
+import { Button, IconButton } from 'react-native-paper';
 
 const statuses: WatchStatus[] = [
   'Plan to Watch',
@@ -60,7 +61,7 @@ export default function MyAnimeList() {
 
               <View style={styles.animeInfo}>
                 <Text style={styles.animeTitle}>
-                  {item.title.english}
+                  {item.title?.english || item.title?.romaji || 'Unknown anime'}
                 </Text>
 
                 <Text>
@@ -72,26 +73,19 @@ export default function MyAnimeList() {
                 </Text>
                 
                 <View style={styles.statusContainer}>
-                  {/* map luo jokaisel statuksel oman nappulan */}
+                  {/*map luo jokaisel statuksel oman nappulan*/}
                   {statuses.map((status) => (
-                    <Pressable
+                    <Button
                       key={status}
+                      //valitsee statuksen -> lila
+                      mode={item.status === status ? 'contained' : 'outlined'}
+                      compact
                       onPress={() => updateAnimeStatus(item.id, status)}
-                      style={[
-                        styles.statusButton,
-                        //valitsee statuksen -> sininen
-                        item.status === status && styles.selectedStatus,
-                      ]}
+                      style={styles.statusButton}
+                      labelStyle={styles.statusButtonText}
                     >
-                      <Text 
-                        style={[
-                        styles.statusText,
-                        item.status === status && styles.selectedStatusText,
-                      ]}
-                      >
-                        {status}
-                      </Text>
-                    </Pressable>
+                      {status}
+                    </Button>
                   ))}
                 </View>
 
@@ -101,46 +95,51 @@ export default function MyAnimeList() {
                   </Text>
 
                   <View style={styles.episodeButtons}>
-                    <Pressable
+                    <IconButton
+                      icon="minus"
+                      size={20}
+                      iconColor="#ffffff"
                       style={styles.episodeButton}
-                      onPress={() => 
+                      onPress={() =>
                         updateEpisodesWatched(
                           item.id,
-                          //estää - luku
+                          //estää neg luku
                           Math.max(0, item.episodesWatched - 1)
                         )
                       }
-                    >
-                      <Text style={styles.episodeButtonText}>-</Text>
-                    </Pressable>
+                    />
 
-                    <Pressable
+                    <IconButton
+                      icon="plus"
+                      size={20}
+                      iconColor="#ffffff"
                       style={styles.episodeButton}
-                      onPress={() => 
+                      onPress={() =>
                         updateEpisodesWatched(
                           item.id,
                           //estää kokonaisjaksojen ylittämistä
-                          Math.min(
-                            //jos kokonaisjaksojen määrä unknown, ylärajaa ei ole
-                            item.episodes?? Infinity, 
-                            item.episodesWatched + 1)
+                          //jos kokonaisjaksojen määrä unknown, ylärajaa ei ole
+                          Math.min(item.episodes ?? Infinity, item.episodesWatched + 1)
                         )
                       }
-                    >
-                      <Text style={styles.episodeButtonText}>+</Text>
-                    </Pressable>
+                    />
                   </View>
                 </View>
 
-                <Pressable
-                  onPress={() => confirmDel(
-                    item.id, item.title.english || 
-                    item.title.romaji || 'Unknown anime'
-                  )}
-                  style={styles.removeButton}
+                <Button
+                  mode="outlined"
+                  textColor="#d9534f"
+                  compact
+                  onPress={() =>
+                    confirmDel(
+                      item.id,
+                      item.title.english || item.title.romaji || 'Unknown anime'
+                    )
+                  }
                 >
-                  <Text style={styles.removeText}>Remove</Text>
-                </Pressable>
+                  Remove
+                </Button>
+
               </View>
             </View>
           )}
@@ -155,11 +154,6 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 15,
   },
-  heading: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 20,
-  },
   animeItem: {
     flexDirection: 'row',
     marginBottom: 15,
@@ -169,7 +163,7 @@ const styles = StyleSheet.create({
   },
   animeImage: {
     width: 90,
-    height: 130,
+    height: 160,
     borderRadius: 8,
   },
   animeInfo: {
@@ -182,16 +176,6 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginBottom: 8,
   },
-  removeButton: {
-    backgroundColor: '#d9534f',
-    padding: 8,
-    borderRadius: 6,
-    alignSelf: 'flex-start',
-    marginTop: 10,
-  },
-  removeText: {
-    color: '#fff',
-  },
   statusTitle: {
     fontWeight: 'bold',
     marginTop: 8,
@@ -200,27 +184,20 @@ const styles = StyleSheet.create({
   statusContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 5,
+    gap: 6,
+    marginTop: 6,
   },
   statusButton: {
-    backgroundColor: '#ddd',
-    padding: 6,
-    borderRadius: 6,
-    marginTop: 4,
+    flexGrow: 1,
+    flexBasis: '45%',
+    margin: 0,
   },
-  selectedStatus: {
-    backgroundColor: '#4a90e2',
-  },
-  statusText: {
+  statusButtonText: {
     fontSize: 11,
-    color: '#333',
-  },
-  selectedStatusText: {
-    color: '#fff',
-    fontWeight: 'bold',
   },
   episodeContainer: {
-  marginTop: 10,
+    marginTop: 10,
+    marginBottom: 10,
   },
   episodeText: {
     fontWeight: 'bold',
@@ -228,20 +205,15 @@ const styles = StyleSheet.create({
   },
   episodeButtons: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 5,
   },
   episodeButton: {
-    backgroundColor: '#4a90e2',
+    backgroundColor: '#6750A4', 
     width: 40,
     height: 40,
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  episodeButtonText: {
-    color: '#fff',
-    fontSize: 24,
-    fontWeight: 'bold',
   },
   emptyState: {
     flex: 1,

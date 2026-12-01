@@ -77,7 +77,7 @@ export default function HomeScreen() {
                 />
 
                 <Text style={styles.animeTitle}>
-                  {anime.title.english ?? anime.title.romaji}
+                  {anime.title?.english || anime.title?.romaji || 'Unknown title'}
                 </Text>
                 
                 <Text style={styles.animeFormat}>
@@ -121,7 +121,7 @@ export default function HomeScreen() {
             />
             <View style={styles.watchingInfo}>
               <Text style={styles.animeTitle}>
-                {anime.title.english ?? anime.title.romaji}
+                {anime.title?.english || anime.title?.romaji || 'Unknown title'}
               </Text>
 
               <Text style={styles.animeScore}>
@@ -184,7 +184,7 @@ export default function HomeScreen() {
             />
             <View style={styles.watchingInfo}>
               <Text style={styles.animeTitle}>
-                {anime.title.english ?? anime.title.romaji}
+                {anime.title?.english || anime.title?.romaji || 'Unknown title'}
               </Text>
               <Text style={styles.animeScore}>
                 Episode {anime.episodesWatched}
